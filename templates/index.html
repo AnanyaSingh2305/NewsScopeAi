@@ -43,7 +43,7 @@
         .auth-input:focus { border-color: rgba(0,240,255,0.8); }
         .gradient-text {
             background: linear-gradient(90deg, #fff, #00f0ff);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text;background-clip: text; -webkit-text-fill-color: transparent;
         }
         .hero-section {
             min-height: 80vh; display: flex; flex-direction: column; justify-content: center;
@@ -98,12 +98,16 @@
         <div id="authModal" class="auth-modal">
             <div class="auth-content">
                 <i class="fas fa-times" style="position: absolute; top: 1.5rem; right: 1.5rem; cursor: pointer; color: var(--text-secondary); font-size: 1.2rem;" onclick="closeAuthModal()"></i>
-                <h2 style="font-size: 2rem; margin-bottom: 0.5rem; color: #fff;">Welcome Back</h2>
-                <p style="color: var(--text-secondary); margin-bottom: 2rem;">Sign in to access your Enterprise intelligence workspace.</p>
-                <input type="text" id="usernameInput" class="auth-input" placeholder="Username (e.g. admin)">
-                <input type="password" id="passwordInput" class="auth-input" placeholder="Password (e.g. admin)">
-                <button class="primary-btn" onclick="submitAuth()" style="width: 100%; border-radius: 8px;">Authenticate & Enter</button>
-                <div id="authError" style="color: var(--red-alert); margin-top: 1rem; text-align: center; display: none;">Invalid credentials</div>
+                <h2 id="authTitle" style="font-size: 2rem; margin-bottom: 0.5rem; color: #fff;">Welcome Back</h2>
+                <p id="authDescription" style="color: var(--text-secondary); margin-bottom: 2rem;">Sign in to access your NewsScope AI workspace.</p>
+                <input type="text" id="usernameInput" class="auth-input" placeholder="Username" autocomplete="username" maxlength="30">
+                <input type="password" id="passwordInput" class="auth-input" placeholder="Password (at least 8 characters)" autocomplete="current-password">
+                <button class="primary-btn" id="authSubmitBtn" onclick="submitAuth()" style="width: 100%; border-radius: 8px;">Login</button>
+                <p style="color: var(--text-secondary); text-align: center; margin-top: 1rem;">
+                    <span id="authSwitchText">New to NewsScope AI?</span>
+                    <button type="button" id="authSwitchBtn" onclick="toggleAuthMode()" style="background: none; border: 0; color: var(--accent); cursor: pointer;">Create an account</button>
+                </p>
+                <div id="authError" role="alert" style="color: var(--red-alert); margin-top: 1rem; text-align: center; display: none;"></div>
             </div>
         </div>
 
@@ -136,13 +140,13 @@
                 <div class="glass-panel" onclick="document.getElementById('inputSection').scrollIntoView({behavior: 'smooth'})" style="padding: 1.5rem; text-align: left; background: rgba(10,10,20,0.6); border: 1px solid rgba(0,240,255,0.1); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,240,255,0.15)'; this.style.borderColor='rgba(0,240,255,0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'; this.style.borderColor='rgba(0,240,255,0.1)';">
                     <i class="fas fa-shield-alt" style="font-size: 1.5rem; color: var(--accent); margin-bottom: 1rem;"></i>
                     <h3 style="font-size: 1.1rem; color: #fff; margin-bottom: 0.5rem;">Fake News Detection</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;">AI-generated probability and trust scores for every article.</p>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;">AI classification and Wikipedia evidence comparison for submitted claims.</p>
                 </div>
 
                 <div class="glass-panel" onclick="document.getElementById('inputSection').scrollIntoView({behavior: 'smooth'})" style="padding: 1.5rem; text-align: left; background: rgba(10,10,20,0.6); border: 1px solid rgba(0,240,255,0.1); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,240,255,0.15)'; this.style.borderColor='rgba(0,240,255,0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'; this.style.borderColor='rgba(0,240,255,0.1)';">
                     <i class="fas fa-balance-scale" style="font-size: 1.5rem; color: var(--accent); margin-bottom: 1rem;"></i>
-                    <h3 style="font-size: 1.1rem; color: #fff; margin-bottom: 0.5rem;">Bias Detection</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;">Left, right, or neutral classification for balanced perspectives.</p>
+                    <h3 style="font-size: 1.1rem; color: #fff; margin-bottom: 0.5rem;">Political Perspective Analysis</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;">Estimates political perspective, identifies non-political content, and reports uncertainty.</p>
                 </div>
 
                 <div class="glass-panel" onclick="document.getElementById('inputSection').scrollIntoView({behavior: 'smooth'})" style="padding: 1.5rem; text-align: left; background: rgba(10,10,20,0.6); border: 1px solid rgba(0,240,255,0.1); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,240,255,0.15)'; this.style.borderColor='rgba(0,240,255,0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'; this.style.borderColor='rgba(0,240,255,0.1)';">
@@ -185,7 +189,7 @@
                     <ul style="list-style: none; color: var(--text-secondary); margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.8rem;">
                         <li><i class="fas fa-check" style="color: var(--accent); width: 25px;"></i> 100 Scans / month</li>
                         <li><i class="fas fa-check" style="color: var(--accent); width: 25px;"></i> NLP Sentiment Engine</li>
-                        <li><i class="fas fa-check" style="color: var(--accent); width: 25px;"></i> DuckDuckGo Scraping</li>
+                        <li><i class="fas fa-check" style="color: var(--accent); width: 25px;"></i> Wikipedia Evidence Retrieval</li>
                         <li><i class="fas fa-times" style="color: var(--red-alert); width: 25px;"></i> Video Synthesis</li>
                     </ul>
                     <button class="secondary-btn" style="width: 100%; border-radius: 8px;">Current Plan</button>
@@ -313,26 +317,84 @@
                 </p>
             </div>
 
+            
             <div class="card result-card">
-                <h3><i class="fas fa-shield-alt" style="margin-right: 8px; color: var(--accent);"></i> Fake News Engine
+                <h3>
+                    <i class="fas fa-shield-alt"
+                        style="margin-right: 8px; color: var(--accent);"></i>
+                    Evidence-Based Fact Check
                 </h3>
+
                 <div class="gauge-container">
-                    <div id="fnScore" class="score">--%</div>
+                    <div id="fnScore" class="score">--</div>
+
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px;">
+                        Evidence Comparison Confidence
+                    </div>
+
                     <div id="fnLabel" class="label">PENDING</div>
+                </div>
+
+                <p id="factMessage"
+                    style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    Awaiting evidence verification.
+                </p>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass);">
+
+                    <h4 style="color: var(--accent); margin-bottom: 1rem;">
+                        <i class="fas fa-link"></i>
+                        Evidence Sources (<span id="evidenceCount">0</span>)
+                    </h4>
+
+                    <div id="evidenceSources"
+                        style="max-height: 250px; overflow-y: auto; font-size: 0.85rem;">
+                        No evidence retrieved yet.
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass);">
+
+                    <h4 style="color: var(--text-secondary); margin-bottom: 0.8rem;">
+                        Secondary AI Model Assessment
+                    </h4>
+
+                    <p style="font-size: 0.9rem;">
+                        RoBERTa Prediction:
+                        <strong id="modelPrediction">--</strong>
+                    </p>
+
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">
+                        Model Confidence:
+                        <strong id="modelConfidence">--</strong>
+                    </p>
+
+                    <p id="modelWarning"
+                        style="display: none; margin-top: 0.8rem; color: #ffb347; font-size: 0.8rem;">
+                    </p>
+
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.8rem;">
+                        AI predictions are not proof of factual accuracy. Evidence currently comes from Wikipedia; results do not verify every claim in a full article.
+                    </p>
                 </div>
             </div>
 
+
             <div class="card result-card">
-                <h3><i class="fas fa-balance-scale" style="margin-right: 8px; color: var(--accent);"></i> Political Bias
+                <h3><i class="fas fa-balance-scale" style="margin-right: 8px; color: var(--accent);"></i> Political Perspective Analysis
                 </h3>
-                <div class="bias-slider">
-                    <div id="biasDot" class="bias-dot" style="left: 50%;"></div>
+                <div id="biasScale" style="display: none;">
+                    <div class="bias-slider">
+                        <div id="biasDot" class="bias-dot" style="left: 50%;"></div>
+                    </div>
+                    <div class="bias-labels"><span>LEFT</span><span> </span><span>RIGHT</span></div>
                 </div>
-                <div class="bias-labels">
-                    <span>LEFT</span><span>CENTER</span><span>RIGHT</span>
-                </div>
-                <h4 id="biasTitle" style="margin-top: 1.5rem; text-align: center; font-size: 1.3rem;">CENTER</h4>
+                <h4 id="biasTitle" style="margin-top: 1.5rem; text-align: center; font-size: 1.3rem;">PENDING</h4>
+                <p style="text-align:center;margin-top:.8rem;">Model Confidence: <strong id="biasConfidence">N/A</strong></p>
+                <p id="biasExplanation" style="margin-top:1rem;color:var(--text-secondary);font-size:.9rem;text-align:center;"></p>
+                <p id="biasTagsHeading" style="display:none;margin-top:1rem;font-size:.8rem;color:var(--text-secondary);">Potentially loaded terms (context matters):</p>
                 <div id="biasTags" class="tag-cloud" style="margin-top: 1rem;"></div>
+                <p style="font-size:.75rem;color:var(--text-secondary);margin-top:1rem;">Model estimates are not proof of reporting bias. Neutral reporting does not imply centrist ideology.</p>
             </div>
 
             <!-- New Chart Section -->
@@ -363,8 +425,9 @@
                     </ul>
                 </div>
                 <div>
-                    <h3><i class="fas fa-chart-radar" style="margin-right: 8px; color: var(--accent);"></i> Credibility
+                    <h3><i class="fas fa-chart-radar" style="margin-right: 8px; color: var(--accent);"></i> AI Assessment
                         Breakdown</h3>
+                    <p style="font-size:.8rem;color:var(--text-secondary);">Model confidence only; unavailable scores are omitted.</p>
                     <div class="chart-container">
                         <canvas id="credibilityChart"></canvas>
                     </div>
@@ -397,68 +460,104 @@
     <!-- Scripts -->
     <script>
         // ----------------------------------------------------
-        // 1. AUTHENTICATION LOGIC (MOCK STATE)
+        // 1. AUTHENTICATION LOGIC (SERVER-VALIDATED SESSION)
         // ----------------------------------------------------
+        let authMode = 'login';
+
         function toggleAuthModal() {
             document.getElementById('authModal').style.display = 'flex';
         }
+
         function closeAuthModal() {
             document.getElementById('authModal').style.display = 'none';
+            const error = document.getElementById('authError');
+            error.style.display = 'none';
+            error.textContent = '';
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            const isRegister = authMode === 'register';
+            document.getElementById('authTitle').textContent = isRegister ? 'Create Account' : 'Welcome Back';
+            document.getElementById('authDescription').textContent = isRegister
+                ? 'Create an account to use your NewsScope AI workspace.'
+                : 'Sign in to access your NewsScope AI workspace.';
+            document.getElementById('authSubmitBtn').textContent = isRegister ? 'Create Account' : 'Login';
+            document.getElementById('authSwitchText').textContent = isRegister ? 'Already have an account?' : 'New to NewsScope AI?';
+            document.getElementById('authSwitchBtn').textContent = isRegister ? 'Login' : 'Create an account';
+            document.getElementById('passwordInput').autocomplete = isRegister ? 'new-password' : 'current-password';
             document.getElementById('authError').style.display = 'none';
         }
 
         async function submitAuth() {
-            const user = document.getElementById('usernameInput').value;
+            const user = document.getElementById('usernameInput').value.trim();
             const pass = document.getElementById('passwordInput').value;
-            
+            const error = document.getElementById('authError');
+            const submitButton = document.getElementById('authSubmitBtn');
+            error.style.display = 'none';
+
+            if (!user || !pass) {
+                error.textContent = 'Please enter both username and password.';
+                error.style.display = 'block';
+                return;
+            }
+
+            submitButton.disabled = true;
             try {
-                const res = await fetch('/api/login', {
+                const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
+                const res = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
                     body: JSON.stringify({ username: user, password: pass })
                 });
                 const data = await res.json();
-                if(data.success) {
-                    localStorage.setItem('ns_token', data.token);
-                    localStorage.setItem('ns_user', data.user);
-                    closeAuthModal();
-                    checkAuthState();
-                    // Scroll to dashboard on successful login
-                    document.getElementById('dashboard').scrollIntoView({behavior: 'smooth'});
-                } else {
-                    document.getElementById('authError').style.display = 'block';
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Authentication failed. Please try again.');
                 }
-            } catch(e) {
-                console.error(e);
+                closeAuthModal();
+                document.getElementById('passwordInput').value = '';
+                await checkAuthState();
+                document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                error.textContent = err.message || 'Could not connect to the server. Please try again.';
+                error.style.display = 'block';
+            } finally {
+                submitButton.disabled = false;
             }
         }
 
         async function logout() {
-            await fetch('/api/logout', { method: 'POST' });
-            localStorage.removeItem('ns_token');
-            localStorage.removeItem('ns_user');
-            checkAuthState();
-        }
-
-        function checkAuthState() {
-            const user = localStorage.getItem('ns_user');
-            const authBtn = document.getElementById('authBtn');
-            const userInfo = document.getElementById('userInfo');
-            
-            if(user) {
-                authBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> <span>Logout</span>';
-                authBtn.onclick = logout;
-                userInfo.style.display = 'block';
-                userInfo.innerHTML = `Welcome, ${user}`;
-            } else {
-                authBtn.innerHTML = '<i class="fas fa-user-circle"></i> <span>Login</span>';
-                authBtn.onclick = toggleAuthModal;
-                userInfo.style.display = 'none';
+            try {
+                await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+            } finally {
+                await checkAuthState();
             }
         }
 
-        // Initialize state on load
-        document.addEventListener("DOMContentLoaded", checkAuthState);
+        async function checkAuthState() {
+            const authBtn = document.getElementById('authBtn');
+            const userInfo = document.getElementById('userInfo');
+            try {
+                const res = await fetch('/api/me', { credentials: 'same-origin' });
+                const data = await res.json();
+                if (res.ok && data.authenticated) {
+                    authBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> <span>Logout</span>';
+                    authBtn.onclick = logout;
+                    userInfo.textContent = `Welcome, ${data.user}`;
+                    userInfo.style.display = 'block';
+                    return;
+                }
+            } catch (err) {
+                console.error('Unable to check login status:', err);
+            }
+            authBtn.innerHTML = '<i class="fas fa-user-circle"></i> <span>Login</span>';
+            authBtn.onclick = toggleAuthModal;
+            userInfo.style.display = 'none';
+            userInfo.textContent = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', checkAuthState);
 
         // ----------------------------------------------------
         // 2. ADVANCED THREE.JS AESTHETIC BACKGROUND
@@ -540,6 +639,7 @@
         // ----------------------------------------------------
         let currentText = "";
         let parsedSummaryObj = null;
+        let videoRequestVersion = 0;
         let credChart = null;
         let generatedAudioUrl = null;
         let selectedFile = null;
@@ -589,12 +689,12 @@
         }
 
         function typeWriterEffect(element, text, speed = 10) {
-            element.innerHTML = '';
+            element.textContent = '';
             let i = 0;
             return new Promise(resolve => {
                 function type() {
                     if (i < text.length) {
-                        element.innerHTML += text.charAt(i);
+                        element.textContent += text.charAt(i);
                         i++;
                         setTimeout(type, speed);
                     } else {
@@ -617,14 +717,50 @@
 
             document.getElementById('loader').style.display = 'flex';
             document.getElementById('results').style.display = 'none';
-            document.getElementById('videoPlayer').style.display = 'none';
-            document.getElementById('vidBtn').style.display = 'block';
+            videoRequestVersion++;
+
+parsedSummaryObj = null;
+generatedAudioUrl = null;
+
+const videoPlayer = document.getElementById('videoPlayer');
+const videoBtn = document.getElementById('vidBtn');
+const videoProgress = document.getElementById('vidProgress');
+const videoStatus = document.getElementById('vidStatusText');
+
+videoPlayer.pause();
+videoPlayer.removeAttribute('src');
+videoPlayer.load();
+videoPlayer.style.display = 'none';
+
+gsap.killTweensOf(videoBtn);
+gsap.killTweensOf(videoPlayer);
+gsap.killTweensOf(videoProgress);
+
+videoBtn.disabled = false;
+videoBtn.style.display = 'block';
+
+gsap.set(videoBtn, {
+    opacity: 1,
+    height: 'auto',
+    padding: '1rem 2.5rem'
+});
+
+videoProgress.style.display = 'none';
+
+videoStatus.innerText = '';
+videoStatus.style.color = '';
             document.getElementById('exportBtn').style.display = 'none';
             document.getElementById('ttsBtn').style.display = 'none';
             document.getElementById('audioPlayerContainer').style.display = 'none';
             document.getElementById('dfCard').style.display = 'none';
 
-            const loaderTexts = ["Parsing multimedia segments...", "Extracting OCR & Audio...", "Simulating deepfake detection...", "Running NLP translations...", "Synthesizing output..."];
+            const loaderTexts = [
+    "Processing uploaded content...",
+    "Extracting text and audio...",
+    "Running media authenticity analysis...",
+    "Performing AI-powered analysis...",
+    "Preparing analysis results..."
+];
             let textIdx = 0;
             const textInterval = setInterval(() => {
                 textIdx = (textIdx + 1) % loaderTexts.length;
@@ -665,18 +801,65 @@
                 gsap.from(".result-card", { y: 50, opacity: 0, duration: 0.8, stagger: 0.2, ease: "power3.out" });
 
                 // If deepfake data exists
-                if (data.media_profile && data.media_profile.deepfake_analysis) {
-                    const df = data.media_profile.deepfake_analysis;
-                    document.getElementById('dfCard').style.display = 'block';
-                    document.getElementById('dfScore').innerText = `${df.confidence}%`;
-                    document.getElementById('dfScore').style.color = df.is_fake ? "var(--red-alert)" : "var(--green-safe)";
-                    document.getElementById('dfLabel').innerText = df.label;
-                    document.getElementById('dfLabel').style.borderColor = df.is_fake ? "var(--red-alert)" : "var(--green-safe)";
-                    document.getElementById('dfLabel').style.color = df.is_fake ? "var(--red-alert)" : "var(--green-safe)";
+               if (data.media_profile && data.media_profile.deepfake_analysis) {
+    const df = data.media_profile.deepfake_analysis;
 
-                    document.getElementById('dfExtracted').innerText = `Extracted Media Transcript: "${data.media_profile.extracted_text}"`;
-                }
+    document.getElementById('dfCard').style.display = 'block';
 
+    const isUnverified = df.is_fake == null || df.label === 'UNVERIFIED';
+
+    const dfColor = isUnverified
+    ? "#94a3b8"
+    : df.is_fake
+        ? "var(--red-alert)"
+        : "var(--accent)";
+
+    document.getElementById('dfScore').innerText =
+        isUnverified || df.confidence == null
+            ? "N/A"
+            : `${df.confidence}%`;
+
+    document.getElementById('dfScore').style.color = dfColor;
+    document.getElementById('dfLabel').innerText = df.label;
+    document.getElementById('dfLabel').style.borderColor = dfColor;
+    document.getElementById('dfLabel').style.color = dfColor;
+
+   const faceCount = df.faces_detected ?? "N/A";
+
+const extractedText =
+    data.media_profile.extracted_text?.trim() ||
+    "No readable text detected.";
+
+document.getElementById('dfExtracted').innerText =
+    `Faces detected: ${faceCount}\n\n` +
+    `${df.message || "Media authenticity could not be verified."}\n\n` +
+    `Extracted OCR / Transcript: ${extractedText}`;
+}
+                const deepfakeOnly = data.analysis_type === "deepfake_only";
+
+document.querySelectorAll("#results > .result-card").forEach(card => {
+    if (card.id !== "dfCard") {
+        if (!card.hasAttribute("data-original-display")) {
+            card.setAttribute("data-original-display", card.style.display);
+        }
+
+        card.style.display = deepfakeOnly
+            ? "none"
+            : card.getAttribute("data-original-display");
+    }
+});
+
+if (deepfakeOnly) {
+    generatedAudioUrl = null;
+
+    document.getElementById('exportBtn').style.display = 'none';
+    document.getElementById('ttsBtn').style.display = 'none';
+    document.getElementById('vidBtn').style.display = 'none';
+
+    
+
+    return;
+}
                 // AI Data bindings
                 const fn = data.analysis ? data.analysis.fake_news : data.fake_news;
                 const bias = data.analysis ? data.analysis.bias : data.bias;
@@ -686,24 +869,45 @@
                 generatedAudioUrl = data.audio_url || null;
 
                 // Rest of UI mapping
-                document.getElementById('fnScore').innerText = `${Math.round(fn.confidence * 100)}%`;
-                const labelEl = document.getElementById('fnLabel');
-                labelEl.innerText = fn.label;
-                labelEl.className = 'label ' + fn.label.toLowerCase();
+                const fact = data.analysis?.fact_check ?? data.fact_check;
+                renderFactCheck(fact, fn);
 
-                document.getElementById('biasTitle').innerText = bias.bias_label;
-                let dotPos = 50;
-                if (bias.bias_label === 'LEFT') dotPos = 10;
-                if (bias.bias_label === 'RIGHT') dotPos = 90;
-                document.getElementById('biasDot').style.left = `${dotPos}%`;
-
-                const tagsCont = document.getElementById('biasTags');
-                tagsCont.innerHTML = (bias.bias_indicators || []).map(t => `<span class="tag">${t}</span>`).join('');
+                renderBias(bias);
 
                 parsedSummaryObj = summ;
+                parsedSummaryObj.actualLanguage =
+                    data.translation?.actual_language || 'en';
+
+                parsedSummaryObj.verificationStatus =
+                    fact?.verification_status || 'UNVERIFIED';
                 document.getElementById('compRatio').innerText = `${summ.compression_ratio}%`;
                 const list = document.getElementById('summaryBullets');
                 list.innerHTML = '';
+                // Display translation failure notification
+const oldNotice = document.getElementById('translationNotice');
+
+if (oldNotice) {
+    oldNotice.remove();
+}
+
+const translation = data.translation;
+
+if (translation && translation.status === 'FAILED') {
+    const notice = document.createElement('div');
+
+    notice.id = 'translationNotice';
+    notice.style.color = '#fbbf24';
+    notice.style.background = 'rgba(251, 191, 36, 0.08)';
+    notice.style.border = '1px solid #fbbf24';
+    notice.style.padding = '12px';
+    notice.style.borderRadius = '8px';
+    notice.style.marginBottom = '15px';
+    notice.style.fontSize = '14px';
+
+    notice.innerText = '⚠ Translation is temporarily unavailable. Displaying the original English summary and audio.';
+
+    list.before(notice);
+}
 
                 const bullets = summ.bullets || [summ.summary];
                 bullets.forEach(async (b, index) => {
@@ -722,7 +926,7 @@
                     }, index * 800);
                 });
 
-                renderChart(fn.confidence * 100, bias.bias_label);
+                renderChart(fn, bias, fact);
 
             } catch (err) {
                 clearInterval(textInterval);
@@ -745,100 +949,378 @@
             player.play();
         }
 
-        function renderChart(confidence, biasLabel) {
-            const ctx = document.getElementById('credibilityChart').getContext('2d');
-            let objectivity = biasLabel === 'CENTER' ? 85 : 40;
-            let factual = confidence;
-            let logicalConsistency = Math.min(100, factual + 15);
-            let emotionalTone = biasLabel !== 'CENTER' ? 70 : 30;
+        
+           
 
+    
+        function confidencePercent(value) {
+            return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1 ? value * 100 : null;
+        }
+
+        function formatConfidence(value) {
+            const percent = confidencePercent(value);
+            return percent === null ? 'N/A' : `${percent.toFixed(2)}%`;
+        }
+
+        function renderFactCheck(fact, fn) {
+            const colors = {SUPPORTED: '#00e676', CONTRADICTED: '#ff4466', UNVERIFIED: '#ffb347', CONFLICTING: '#ffb347'};
+            const status = Object.hasOwn(colors, fact?.verification_status) ? fact.verification_status : 'UNVERIFIED';
+            const score = document.getElementById('fnScore');
+            score.textContent = formatConfidence(fact?.confidence);
+            score.style.color = colors[status];
+            const label = document.getElementById('fnLabel');
+            label.textContent = status;
+            label.className = 'label';
+            label.style.color = colors[status];
+            label.style.borderColor = colors[status];
+            document.getElementById('factMessage').textContent = fact?.message || 'Evidence verification is unavailable for this analysis.';
+            const sources = Array.isArray(fact?.sources) ? fact.sources : [];
+            document.getElementById('evidenceCount').textContent = sources.length;
+            const container = document.getElementById('evidenceSources');
+            container.replaceChildren();
+            if (!sources.length) container.textContent = 'No evidence sources available.';
+            for (const source of sources) {
+                const item = document.createElement('div');
+                item.style.cssText = 'padding:12px;margin-bottom:10px;background:rgba(255,255,255,.04);border-radius:8px;border:1px solid var(--border-glass);overflow-wrap:anywhere;';
+                const link = document.createElement('a');
+                link.textContent = source.title || 'Evidence source';
+                link.style.color = 'var(--accent)';
+                try {
+                    const url = new URL(source.url);
+                    if (['https:', 'http:'].includes(url.protocol)) {
+                        link.href = url.href;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                    }
+                } catch (_) {}
+                const details = document.createElement('p');
+                details.style.cssText = 'margin-top:6px;color:var(--text-secondary);font-size:.8rem;';
+                details.textContent = `${source.source || 'Unknown source'} | ${String(source.comparison || 'unverified').toUpperCase()} | ${formatConfidence(source.confidence)}`;
+                item.append(link, details);
+                if (source.content) {
+                    const excerpt = document.createElement('details');
+                    const heading = document.createElement('summary');
+                    heading.textContent = 'Read evidence excerpt';
+                    const body = document.createElement('p');
+                    body.textContent = source.content;
+                    excerpt.append(heading, body);
+                    item.append(excerpt);
+                }
+                container.append(item);
+            }
+            document.getElementById('modelPrediction').textContent = fn?.label || 'UNVERIFIED';
+            document.getElementById('modelConfidence').textContent = !fn?.label || fn.label === 'UNVERIFIED' ? 'N/A' : formatConfidence(fn.confidence);
+            const conflict = (status === 'CONTRADICTED' && fn?.label === 'REAL') || (status === 'SUPPORTED' && fn?.label === 'FAKE');
+            const warning = document.getElementById('modelWarning');
+            warning.style.display = conflict ? 'block' : 'none';
+            warning.textContent = conflict ? 'Warning: AI classifier prediction conflicts with the evidence assessment.' : '';
+        }
+
+        function politicalConfidence(bias) {
+            return ['LEFT', 'RIGHT', 'CENTER'].includes(bias?.bias_label) ? confidencePercent(bias.confidence) : null;
+        }
+
+        function renderBias(bias) {
+            const labels = {
+                LEFT: 'Left-Wing Perspective', RIGHT: 'Right-Wing Perspective',
+                CENTER: 'Neutral Reporting', 'NON-POLITICAL': 'Non-Political Content',
+                UNVERIFIED: 'Undetermined Perspective'
+            };
+            const status = Object.hasOwn(labels, bias?.bias_label) ? bias.bias_label : 'UNVERIFIED';
+            const title = document.getElementById('biasTitle');
+            title.textContent = labels[status];
+            title.style.color = status === 'UNVERIFIED' ? '#ffb347' : 'var(--accent)';
+            const percent = politicalConfidence(bias);
+            document.getElementById('biasConfidence').textContent = percent === null ? 'N/A' : `${percent.toFixed(2)}%`;
+            document.getElementById('biasExplanation').textContent = bias?.explanation || 'Political perspective assessment unavailable.';
+            const positions = {LEFT: 10, CENTER: 50, RIGHT: 90};
+            // Neutral reporting is not a position on an ideological spectrum.
+            const showScale = status === 'LEFT' || status === 'RIGHT';
+            document.getElementById('biasScale').style.display = showScale ? 'block' : 'none';
+            if (showScale) document.getElementById('biasDot').style.left = `${positions[status]}%`;
+            const tags = document.getElementById('biasTags');
+            tags.replaceChildren();
+            const indicators = Array.isArray(bias?.bias_indicators) ? bias.bias_indicators : [];
+            document.getElementById('biasTagsHeading').style.display = indicators.length ? 'block' : 'none';
+            for (const term of indicators) {
+                const tag = document.createElement('span');
+                tag.className = 'tag';
+                tag.textContent = term;
+                tags.append(tag);
+            }
+        }
+
+        function renderChart(fn, bias, fact) {
+            const canvas = document.getElementById('credibilityChart');
+            if (!canvas || typeof Chart === 'undefined') return;
             if (credChart) credChart.destroy();
-
-            credChart = new Chart(ctx, {
+            credChart = new Chart(canvas.getContext('2d'), {
                 type: 'radar',
                 data: {
-                    labels: ['Factuality', 'Objectivity', 'Logistics', 'Emotional Tone', 'Sources'],
+                    labels: ['Evidence Comparison Confidence', 'Fake-News Model Confidence', 'Political Perspective Confidence'],
                     datasets: [{
-                        label: 'Article Profile',
-                        data: [factual, objectivity, logicalConsistency, emotionalTone, 60],
-                        backgroundColor: 'rgba(0, 240, 255, 0.2)',
-                        borderColor: 'rgba(0, 240, 255, 1)',
+                        label: 'Model confidence (not factual accuracy)',
+                        data: [confidencePercent(fact?.confidence), fn?.label === 'UNVERIFIED' ? null : confidencePercent(fn?.confidence), politicalConfidence(bias)],
+                        backgroundColor: 'rgba(0,240,255,0.2)',
+                        borderColor: 'rgba(0,240,255,1)',
                         pointBackgroundColor: '#ff0055',
                         borderWidth: 2,
+                        spanGaps: false
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { r: { ticks: { display: false, min: 0, max: 100 } } }, plugins: { legend: { display: false } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {r: {min: 0, max: 100, ticks: {display: false}}},
+                    plugins: {legend: {display: false}}
+                }
             });
         }
 
         async function generateVideo() {
-            const btn = document.getElementById('vidBtn');
-            const prog = document.getElementById('vidProgress');
-            const statusTxt = document.getElementById('vidStatusText');
+    const btn = document.getElementById('vidBtn');
+    const prog = document.getElementById('vidProgress');
+    const statusTxt = document.getElementById('vidStatusText');
+    const vp = document.getElementById('videoPlayer');
 
-            gsap.to(btn, { opacity: 0, height: 0, padding: 0, duration: 0.5, onComplete: () => btn.style.display = 'none' });
-            prog.style.display = 'flex';
-            gsap.fromTo(prog, { opacity: 0 }, { opacity: 1, duration: 0.5 });
-            statusTxt.innerText = "Initializing Multi-language Video Synthesis Pipeline...";
+    if (btn.disabled) return;
 
-            try {
-                const summaryText = parsedSummaryObj.bullets ? parsedSummaryObj.bullets.join('. ') : parsedSummaryObj.summary;
-                const targetLang = document.getElementById('targetLang').value;
+    if (!parsedSummaryObj) {
+        alert("Please analyze news before generating a video.");
+        return;
+    }
 
-                // Hitting generate-video, optionally we'd pass targetLang to translate text if we didn't already
-                // Since summaryText is already translated for Media pipeline, it encodes accurately.
-                const res = await fetch('/api/generate-video', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: summaryText, target_lang: targetLang })
+    const summaryText = (
+        Array.isArray(parsedSummaryObj.bullets) &&
+        parsedSummaryObj.bullets.length > 0
+            ? parsedSummaryObj.bullets.join(' ')
+            : parsedSummaryObj.summary || ''
+    ).trim();
+
+    if (!summaryText) {
+        alert("No summary is available for video generation.");
+        return;
+    }
+
+    const targetLang = parsedSummaryObj.actualLanguage || 'en';
+
+    const verificationStatus =
+        parsedSummaryObj.verificationStatus || 'UNVERIFIED';
+
+    if (verificationStatus !== 'SUPPORTED') {
+        const proceed = confirm(
+            "This summary contains claims that have not been " +
+            "fully verified. The generated video should not " +
+            "be treated as confirmed news. Continue?"
+        );
+
+        if (!proceed) return;
+    }
+
+    const requestVersion = ++videoRequestVersion;
+
+btn.disabled = true;
+
+    vp.pause();
+    vp.removeAttribute('src');
+    vp.load();
+    vp.style.display = 'none';
+
+    statusTxt.style.color = '';
+
+    gsap.to(btn, {
+        opacity: 0,
+        height: 0,
+        padding: 0,
+        duration: 0.5,
+        onComplete: () => btn.style.display = 'none'
+    });
+
+    prog.style.display = 'flex';
+
+    gsap.fromTo(
+        prog,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.5 }
+    );
+
+    statusTxt.innerText = "Preparing audio narration...";
+
+    try {
+        const res = await fetch('/api/generate-video', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+                        body: JSON.stringify({
+                text: summaryText,
+                target_lang: targetLang
+            })
+        });
+
+        const data = await res.json();
+
+        if (requestVersion !== videoRequestVersion) return;
+
+        if (!res.ok || !data.job_id) {
+            throw new Error(
+                data.message || "Unable to start video generation."
+            );
+        }
+
+        statusTxt.innerText =
+            data.message || "AI avatar generation started...";
+
+        pollVideo(data.job_id, statusTxt, requestVersion);
+
+    }  catch (e) {
+    if (requestVersion !== videoRequestVersion) return;
+
+    console.error("Video generation error:", e);
+
+        alert("Video generation failed: " + e.message);
+
+        btn.disabled = false;
+        btn.style.display = 'block';
+
+        gsap.to(btn, {
+            opacity: 1,
+            height: 'auto',
+            padding: '1rem 2.5rem',
+            duration: 0.5
+        });
+
+        prog.style.display = 'none';
+    }
+}
+       async function pollVideo(jobId, statusTxt, requestVersion) {
+    const prog = document.getElementById('vidProgress');
+    const btn = document.getElementById('vidBtn');
+    const vp = document.getElementById('videoPlayer');
+
+    const startTime = Date.now();
+    const maxWait = 20 * 60 * 1000;
+
+    let failedAttempts = 0;
+
+    statusTxt.style.color = '';
+
+    function handleFailure(message) {
+        statusTxt.innerText = message;
+        statusTxt.style.color = "var(--red-alert)";
+
+        btn.disabled = false;
+        btn.style.display = 'block';
+        gsap.to(btn, {
+            opacity: 1,
+            height: 'auto',
+            padding: '1rem 2.5rem',
+            duration: 0.5
+        });
+    }
+
+    async function checkStatus() {
+    if (requestVersion !== videoRequestVersion) return;
+
+        if (Date.now() - startTime > maxWait) {
+            handleFailure(
+                "Video generation timed out. Please try again."
+            );
+            return;
+        }
+
+        try {
+            const res = await fetch(
+                `/api/video-status/${encodeURIComponent(jobId)}`,
+                {
+                    cache: 'no-store',
+                    signal: AbortSignal.timeout(15000)
+                }
+            );
+
+            const data = await res.json();
+            if (requestVersion !== videoRequestVersion) return;
+
+            if (!res.ok) {
+                throw new Error(
+                    data.message || "Status request failed."
+                );
+            }
+
+            failedAttempts = 0;
+
+            if (data.status === 'done') {
+
+                if (!data.video_url) {
+                    handleFailure("Generated video URL is missing.");
+                    return;
+                }
+
+                prog.style.display = 'none';
+
+                vp.src = data.video_url;
+                vp.style.display = 'block';
+                vp.load();
+
+                gsap.fromTo(
+                    vp,
+                    { scale: 0.8, opacity: 0 },
+                    {
+                        scale: 1,
+                        opacity: 1,
+                        duration: 0.8,
+                        ease: "back.out(1.7)"
+                    }
+                );
+
+                vp.play().catch(() => {
+                    console.log("Press play to watch the video.");
                 });
 
-                const data = await res.json();
-                if (data.job_id) {
-                    pollVideo(data.job_id, statusTxt);
-                } else {
-                    throw new Error("Job launch failed");
-                }
-            } catch (e) {
-                alert("Video generation failed: " + e);
-                btn.style.display = 'block';
-                gsap.to(btn, { opacity: 1, height: 'auto', padding: '1rem 2.5rem', duration: 0.5 });
-                prog.style.display = 'none';
+                return;
+
+            } else if (data.status === 'error') {
+
+                handleFailure(
+                    data.message || "Video generation failed."
+                );
+
+                return;
+
+            } else {
+
+                const elapsed = Math.floor(
+                    (Date.now() - startTime) / 1000
+                );
+
+                statusTxt.innerText =
+                    (data.message || "Generating AI avatar video...") +
+                    ` (${elapsed}s)`;
             }
+
+        } catch (e) {
+            if (requestVersion !== videoRequestVersion) return;
+
+            console.error("Video status error:", e);
+
+            failedAttempts++;
+
+            if (failedAttempts >= 3) {
+                handleFailure(
+                    "Unable to retrieve video status. Please try again."
+                );
+                return;
+            }
+
+            statusTxt.innerText =
+                "Reconnecting to video generation service...";
         }
 
-        async function pollVideo(jobId, statusTxt) {
-            const prog = document.getElementById('vidProgress');
-            let pollTicks = 0;
-            const messages = ["Rendering translated frames...", "Syncing neural lips to new language...", "Applying post-processing..."];
+        setTimeout(checkStatus, 3000);
+    }
 
-            const interval = setInterval(async () => {
-                pollTicks++;
-                if (pollTicks % 2 === 0) statusTxt.innerText = messages[(pollTicks / 2) % messages.length];
-
-                try {
-                    const res = await fetch(`/api/video-status/${jobId}`);
-                    const data = await res.json();
-
-                    if (data.status === 'done') {
-                        clearInterval(interval);
-                        prog.style.display = 'none';
-                        const vp = document.getElementById('videoPlayer');
-                        vp.src = data.video_url;
-                        vp.style.display = 'block';
-
-                        gsap.fromTo(vp, { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.7)" });
-                        vp.play();
-                    } else if (data.status === 'error') {
-                        clearInterval(interval);
-                        statusTxt.innerText = "Video synthesis encountered an error.";
-                        statusTxt.style.color = "var(--red-alert)";
-                    }
-                } catch (e) {
-                    console.error(e);
-                }
-            }, 3000);
-        }
+    checkStatus();
+}
     </script>
 </body>
 

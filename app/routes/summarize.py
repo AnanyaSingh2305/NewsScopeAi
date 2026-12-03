@@ -1,33 +1,42 @@
-from flask import Blueprint, request, jsonify
-import os
+
+from flask import Blueprint, request, jsonify, current_app
+from app.models.summarizer import Summarizer
 
 summarize_bp = Blueprint('summarize', __name__)
 
+
 @summarize_bp.route('/summarize', methods=['POST'])
 def summarize_text():
-    data = request.get_json(silent=True)
-    
-    if not data or 'text' not in data:
-        return jsonify({"error": "Bad Request", "message": "Missing 'text' parameter"}), 400
-        
-    text = data['text']
-    
+    data = request.get_json(silent=True) or {}
+    text = data.get('text')
+
+    if not isinstance(text, str) or not text.strip():
+        return jsonify({
+            "error": "Bad Request",
+            "message": "Please provide article text to summarize."
+        }), 400
+
     try:
-        api_key = os.getenv('OPENAI_API_KEY')
-        if not api_key or api_key == 'your_openai_api_key_here':
-            return jsonify({"error": "Configuration Error", "message": "OpenAI API key not configured"}), 500
-            
-        # TODO: Implement OpenAI ChatCompletion logic here
-        
-        response = {
+        summarizer = Summarizer.get_instance()
+        result = summarizer.summarize(text.strip())
+
+        summary = result.get("bullets", [])
+
+        if not summary or result.get("summary") in (
+            "Summary computation failed.",
+            "Insufficient data to summarize. Model load failed."
+        ):
+            raise ValueError("Unable to generate summary.")
+
+        return jsonify({
             "status": "success",
-            "summary": [
-                "This is the first bullet point of the summary.",
-                "This is the second key point extracted from the text.",
-                "This is the final conclusion of the article."
-            ]
-        }
-        return jsonify(response), 200
-        
-    except Exception as e:
-        return jsonify({"error": "Summarization Error", "message": str(e)}), 500
+            "summary": summary
+        }), 200
+
+    except Exception:
+        current_app.logger.exception("News summarization failed")
+
+        return jsonify({
+            "error": "Summarization Error",
+            "message": "Unable to generate summary. Check the Flask terminal for details."
+        }), 500

@@ -1,7 +1,52 @@
+# Python virtual environments
 venv/
+venv311/
+venv_wav2lip/
+.venv/
+
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
+
+# Sensitive configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# AI models and external dependencies
+external/
 checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+
+# Generated media
 static/audio/
 static/video/
-.env
+static/uploads/
+
+# Editor settings
+.vscode/
+.idea/
+
+# Temporary and backup files
+*.log
+*.tmp
+*.bak
+*backup*
+*backkup*
+newsscope_hindi.txt
+
+# Operating system files
+.DS_Store
+Thumbs.db
